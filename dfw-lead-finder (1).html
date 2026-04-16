@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DFW Lead Finder</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+:root{--bg:#0f0f0f;--surf:#181818;--surf2:#202020;--surf3:#262626;--b1:#2a2a2a;--b2:#333;--b3:#444;--text:#efefef;--muted:#888;--dim:#444;--accent:#c8f060;--red:#ff5c5c;--amber:#f0a340;--blue:#60b8f0;--green:#60e898;--r:8px;--rl:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh;padding:1.75rem 2rem}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:1px solid var(--b1)}
+.logo{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:5px}
+h1{font-size:26px;font-weight:300;line-height:1.2}
+h1 span{color:var(--accent);font-weight:500}
+.hdr-r{font-size:11px;color:var(--muted);text-align:right;line-height:2;font-family:'DM Mono',monospace}
+.box{background:var(--surf);border:1px solid var(--b2);border-radius:var(--rl);padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.box h2{font-size:14px;font-weight:500;margin-bottom:.75rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap}
+.row input{flex:1;min-width:220px;background:var(--surf2);border:1px solid var(--b2);border-radius:var(--r);padding:8px 12px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none}
+.row input:focus{border-color:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin-top:.6rem;line-height:1.7}
+.note a{color:var(--blue)}
+.note code{background:var(--surf3);padding:1px 6px;border-radius:4px;font-family:'DM Mono',monospace;font-size:11px;color:var(--accent)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:1rem}
+select{width:100%;background:var(--surf);border:1px solid var(--b2);border-radius:var(--r);padding:9px 32px 9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%23666' d='M5 7L0 2h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select:focus{border-color:var(--accent)}
+.brow{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center}
+button{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--r);border:1px solid var(--b2);background:transparent;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all .15s;white-space:nowrap}
+button:hover{background:var(--surf2)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.bp{background:var(--accent);color:#0f0f0f;border-color:var(--accent);font-weight:500}
+.bp:hover{background:#b8e050;border-color:#b8e050}
+.bp:disabled{background:var(--accent)}
+.smsg{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.25rem}
+.stat{background:var(--surf);border:1px solid var(--b1);border-radius:var(--rl);padding:12px 14px}
+.slbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:'DM Mono',monospace;margin-bottom:5px}
+.sval{font-size:24px;font-weight:300}
+.sval.ac{color:var(--accent)}
+.prog{display:none;align-items:center;gap:12px;padding:10px 14px;background:var(--surf);border:1px solid var(--b1);border-radius:var(--r);margin-bottom:1rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace}
+.spin{width:14px;height:14px;border:2px solid var(--b3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{display:none;background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.2);color:var(--red);font-size:12px;padding:10px 14px;border-radius:var(--r);margin-bottom:1rem;font-family:'DM Mono',monospace;line-height:1.6}
+.tw{background:var(--surf);border:1px solid var(--b1);border-radius:var(--rl);overflow:hidden;margin-bottom:1.5rem}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{padding:9px 13px;text-align:left;font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:'DM Mono',monospace;border-bottom:1px solid var(--b1);background:var(--surf2)}
+td{padding:10px 13px;border-bottom:1px solid var(--b1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-block;font-size:10px;padding:3px 8px;border-radius:100px;font-weight:500;white-space:nowrap;font-family:'DM Mono',monospace}
+.br{background:rgba(255,92,92,.1);color:var(--red);border:1px solid rgba(255,92,92,.2)}
+.ba{background:rgba(240,163,64,.1);color:var(--amber);border:1px solid rgba(240,163,64,.2)}
+.bb{background:rgba(96,184,240,.1);color:var(--blue);border:1px solid rgba(96,184,240,.2)}
+.bg2{background:rgba(96,232,152,.1);color:var(--green);border:1px solid rgba(96,232,152,.2)}
+.ab{font-size:11px;padding:3px 9px;border:1px solid var(--b2);border-radius:var(--r);background:transparent;color:var(--muted);cursor:pointer;margin-right:3px;font-family:'DM Sans',sans-serif;transition:all .1s}
+.ab:hover{background:var(--surf3);color:var(--text)}
+.empty{text-align:center;padding:2.5rem;color:var(--dim);font-family:'DM Mono',monospace;font-size:12px}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;font-size:11px;color:var(--muted);border-top:1px solid var(--b1);font-family:'DM Mono',monospace}
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:2rem}
+.modal{background:var(--surf);border:1px solid var(--b2);border-radius:var(--rl);padding:1.5rem;width:100%;max-width:500px;max-height:85vh;overflow-y:auto}
+.modal h2{font-size:17px;font-weight:400;margin-bottom:1rem}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.6}
+.modal textarea{width:100%;height:170px;padding:11px;background:var(--surf2);border:1px solid var(--b2);border-radius:var(--r);color:var(--text);font-family:'DM Mono',monospace;font-size:12px;resize:vertical;outline:none;line-height:1.7;margin:8px 0 12px}
+.modal textarea:focus{border-color:var(--accent)}
+.mrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:.75rem}
+.dtbl td{padding:5px 0;border:none;font-size:13px;white-space:normal;overflow:visible;color:var(--text)}
+.dtbl td:first-child{color:var(--muted);width:115px;font-size:11px;font-family:'DM Mono',monospace}
+.warn{background:rgba(240,163,64,.08);border:1px solid rgba(240,163,64,.2);color:var(--amber);font-size:11px;padding:8px 12px;border-radius:var(--r);margin-bottom:10px;font-family:'DM Mono',monospace;line-height:1.6}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{font-size:11px;padding:4px 12px;border:1px solid var(--b2);border-radius:100px;cursor:pointer;color:var(--muted);background:transparent;font-family:'DM Mono',monospace;transition:all .15s}
+.tab.on{background:var(--accent);color:#0f0f0f;border-color:var(--accent)}
+.tab:hover:not(.on){color:var(--text)}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.footer{text-align:center;font-size:11px;color:var(--dim);font-family:'DM Mono',monospace;padding-top:1rem;border-top:1px solid var(--b1);line-height:2}
+#map{display:none;width:1px;height:1px;position:absolute}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div>
+    <div class="logo">DFW Lead Finder — live</div>
+    <h1>Find businesses <span>missing a website</span></h1>
+  </div>
+  <div class="hdr-r">Google Places API — real data<br>Dallas–Fort Worth metro<br><span style="color:var(--accent)">Key stays in your browser</span></div>
+</div>
+
+<div class="box">
+  <h2>Step 1 — Enter your Google API key</h2>
+  <div class="row">
+    <label>API Key</label>
+    <input type="password" id="apiKey" placeholder="AIza...">
+    <button onclick="toggleKey()" id="toggleBtn">Show</button>
+    <button class="bp" onclick="loadAPI()" id="loadBtn">Load API &rarr;</button>
+  </div>
+  <div class="note">
+    Needs <code>Maps JavaScript API</code> + <code>Places API</code> enabled in <a href="https://console.cloud.google.com/apis/dashboard" target="_blank">Google Cloud Console</a>.
+    Add <code>https://snowy-hat-4ba2.mattvu959.workers.dev/*</code> as an allowed HTTP referrer on your key.
+  </div>
+</div>
+
+<div class="ctrls">
+  <select id="cat">
+    <option value="HVAC contractor">HVAC &amp; AC Repair</option>
+    <option value="plumber">Plumbing</option>
+    <option value="roofing contractor">Roofing</option>
+    <option value="landscaping">Landscaping &amp; Lawn</option>
+    <option value="auto detailing">Auto Detailing</option>
+    <option value="electrician">Electrician</option>
+    <option value="house cleaning service">Cleaning Services</option>
+    <option value="pool service">Pool Service</option>
+    <option value="general contractor">General Contractor</option>
+    <option value="pest control">Pest Control</option>
+  </select>
+  <select id="city">
+    <option>Dallas</option><option>Fort Worth</option><option>Plano</option>
+    <option selected>Frisco</option><option>McKinney</option><option>Allen</option>
+    <option>Garland</option><option>Irving</option><option>Arlington</option>
+    <option>Carrollton</option><option>Richardson</option><option>Denton</option>
+    <option>Lewisville</option><option>Mesquite</option><option>Flower Mound</option>
+    <option>Grapevine</option><option>Southlake</option><option>Keller</option>
+    <option>Mansfield</option><option>Grand Prairie</option>
+  </select>
+  <select id="wsFilter">
+    <option value="weak">No / weak website only</option>
+    <option value="all">Show all results</option>
+  </select>
+</div>
+
+<div class="brow">
+  <button class="bp" id="searchBtn" onclick="startSearch()" disabled>Search leads</button>
+  <button id="exportBtn" onclick="exportCSV()" disabled>Export CSV</button>
+  <button onclick="clearAll()">Clear</button>
+  <span class="smsg" id="smsg"></span>
+</div>
+
+<div class="err" id="errBox"></div>
+<div class="prog" id="prog"><div class="spin"></div><span id="progMsg">Loading...</span></div>
+
+<div class="stats">
+  <div class="stat"><div class="slbl">Results</div><div class="sval" id="s1">—</div></div>
+  <div class="stat"><div class="slbl">No / weak website</div><div class="sval ac" id="s2">—</div></div>
+  <div class="stat"><div class="slbl">Saved</div><div class="sval" id="s3">0</div></div>
+  <div class="stat"><div class="slbl">Contacted</div><div class="sval" id="s4">0</div></div>
+</div>
+
+<div class="tw">
+  <table>
+    <colgroup><col style="width:22%"><col style="width:20%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:24%"></colgroup>
+    <thead><tr><th>Business</th><th>Address</th><th>Rating</th><th>Web status</th><th>Phone</th><th>Actions</th></tr></thead>
+    <tbody id="tbody"><tr><td colspan="6" class="empty">Enter your API key and click Load API, then Search leads.</td></tr></tbody>
+  </table>
+  <div class="pager" id="pager" style="display:none"></div>
+</div>
+
+<div class="footer">Searches run via Google Maps JavaScript SDK &mdash; your key never leaves your browser.<br>Places API: ~$0.017 per detail call &bull; $200 free credit/month &bull; ~11,700 free lookups/month</div>
+
+<div id="map"></div>
+<div class="mov" id="mov"><div class="modal" id="modalIn"></div></div>
+
+<script>
+let leads=[],saved=new Set(),contacted=new Set(),page=0,PS=20,svc=null,apiLoaded=false;
+
+function toggleKey(){const i=document.getElementById('apiKey'),b=document.getElementById('toggleBtn');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';}
+
+function loadAPI(){
+  const key=document.getElementById('apiKey').value.trim();
+  if(!key){showErr('Paste your Google API key first.');return;}
+  showErr('');showProg(true,'Loading Google Maps...');
+  document.getElementById('loadBtn').disabled=true;
+  window.initMaps=function(){
+    try{
+      const map=new google.maps.Map(document.getElementById('map'),{center:{lat:32.9,lng:-97.0},zoom:10});
+      svc=new google.maps.places.PlacesService(map);
+      apiLoaded=true;showProg(false);
+      document.getElementById('searchBtn').disabled=false;
+      setStatus('Ready — pick a category and city, then search');
+    }catch(e){showProg(false);showErr('Maps error: '+e.message);document.getElementById('loadBtn').disabled=false;}
+  };
+  window.gm_authFailure=function(){
+    showProg(false);
+    showErr('API key rejected. Make sure: (1) Maps JavaScript API is enabled, (2) Places API is enabled, (3) this site URL is an allowed referrer on your key.');
+    document.getElementById('loadBtn').disabled=false;
+  };
+  const old=document.getElementById('gms');if(old)old.remove();
+  const s=document.createElement('script');
+  s.id='gms';
+  s.src=`https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&callback=initMaps`;
+  s.onerror=function(){showProg(false);showErr('Could not load Google Maps. Check your API key.');document.getElementById('loadBtn').disabled=false;};
+  document.head.appendChild(s);
+}
+
+function classify(url){
+  if(!url)return{label:'No website',tier:'none'};
+  const u=url.toLowerCase();
+  if(u.includes('facebook.com'))return{label:'Facebook page',tier:'social'};
+  if(u.includes('instagram.com'))return{label:'Instagram only',tier:'social'};
+  if(u.includes('yelp.com'))return{label:'Yelp page',tier:'social'};
+  if(u.includes('google.com'))return{label:'Google only',tier:'social'};
+  if(u.includes('linktr.ee'))return{label:'Linktree only',tier:'social'};
+  if(u.includes('nextdoor.com'))return{label:'Nextdoor only',tier:'social'};
+  if(u.includes('thumbtack.com'))return{label:'Thumbtack only',tier:'social'};
+  if(u.includes('houzz.com'))return{label:'Houzz only',tier:'social'};
+  if(u.includes('angi.com')||u.includes('angieslist.com'))return{label:'Angi only',tier:'social'};
+  return{label:'Has website',tier:'real'};
+}
+
+function badge(tier,label){
+  if(tier==='none')return`<span class="badge br">${label}</span>`;
+  if(tier==='social')return`<span class="badge ba">${label}</span>`;
+  return`<span class="badge bb">${label}</span>`;
+}
+function weak(tier){return tier==='none'||tier==='social';}
+
+function startSearch(){
+  if(!apiLoaded||!svc){showErr('Click Load API first.');return;}
+  showErr('');
+  const cat=document.getElementById('cat').value,city=document.getElementById('city').value,filter=document.getElementById('wsFilter').value;
+  document.getElementById('searchBtn').disabled=true;document.getElementById('exportBtn').disabled=true;
+  showProg(true,'Searching Google Places...');setStatus('');leads=[];page=0;renderTable();
+  svc.textSearch({query:`${cat} in ${city} TX`,fields:['place_id','name','formatted_address','rating','user_ratings_total']},function(results,status){
+    const OK=google.maps.places.PlacesServiceStatus.OK,ZR=google.maps.places.PlacesServiceStatus.ZERO_RESULTS;
+    if(status!==OK&&status!==ZR){showProg(false);showErr('Search failed: '+status+'. Make sure Places API is enabled.');document.getElementById('searchBtn').disabled=false;return;}
+    if(!results||!results.length){showProg(false);setStatus('No results found.');document.getElementById('searchBtn').disabled=false;return;}
+    const places=results.slice(0,20);
+    showProg(true,`Found ${places.length} businesses — fetching details...`);
+    let done=0;const raw=new Array(places.length);
+    places.forEach(function(p,i){
+      svc.getDetails({placeId:p.place_id,fields:['name','formatted_phone_number','website','formatted_address','rating','user_ratings_total','url']},function(d,ds){
+        done++;
+        const ws=classify(d&&ds===OK?d.website:null);
+        raw[i]={id:p.place_id,name:(d&&d.name)||p.name,address:((d&&d.formatted_address)||p.formatted_address||'').replace(', USA',''),rating:(d&&d.rating)||p.rating||null,reviews:(d&&d.user_ratings_total)||p.user_ratings_total||0,phone:(d&&d.formatted_phone_number)||'—',website:(d&&d.website)||null,googleUrl:(d&&d.url)||null,wsTier:ws.tier,wsLabel:ws.label,cat,city};
+        if(done===places.length){
+          leads=raw.filter(Boolean);
+          if(filter==='weak')leads=leads.filter(l=>weak(l.wsTier));
+          showProg(false);renderTable();
+          document.getElementById('exportBtn').disabled=!leads.length;
+          document.getElementById('searchBtn').disabled=false;
+          setStatus(leads.length?`${leads.length} real leads loaded from Google Places`:'No leads matched filter.');
+        }
+      });
+    });
+  });
+}
+
+function renderTable(){
+  const tbody=document.getElementById('tbody');
+  if(!leads.length){tbody.innerHTML=`<tr><td colspan="6" class="empty">No results yet.</td></tr>`;document.getElementById('pager').style.display='none';updateStats();return;}
+  const slice=leads.slice(page*PS,(page+1)*PS);
+  tbody.innerHTML=slice.map(l=>{
+    const sv=saved.has(l.id)?`<button class="ab" onclick="unsave('${l.id}')">Unsave</button>`:`<button class="ab" onclick="saveLead('${l.id}')">Save</button>`;
+    const ct=contacted.has(l.id)?`<span class="badge bg2" style="font-size:10px">Contacted</span>`:`<button class="ab" onclick="showOutreach('${l.id}')">Outreach</button>`;
+    const gl=l.googleUrl?`<a href="${l.googleUrl}" target="_blank" style="font-size:10px;color:var(--muted);margin-left:2px">Maps</a>`:'';
+    const rat=l.rating?`${l.rating} <span style="color:var(--dim);font-size:11px">(${l.reviews})</span>`:`<span style="color:var(--dim)">—</span>`;
+    const addr=(l.address||'').split(',').slice(0,2).join(',');
+    return`<tr><td title="${l.name}" style="font-weight:500">${l.name}</td><td title="${l.address}" style="font-size:12px;color:var(--muted)">${addr}</td><td>${rat}</td><td>${badge(l.wsTier,l.wsLabel)}</td><td style="font-size:12px;color:var(--muted)">${l.phone}</td><td><button class="ab" onclick="showDetail('${l.id}')">Details</button>${sv}${ct}${gl}</td></tr>`;
+  }).join('');
+  updatePager();updateStats();
+}
+
+function updatePager(){
+  const pager=document.getElementById('pager'),total=leads.length;
+  if(total<=PS){pager.style.display='none';return;}
+  pager.style.display='flex';const tp=Math.ceil(total/PS);
+  pager.innerHTML=`<span>${page*PS+1}–${Math.min((page+1)*PS,total)} of ${total}</span><div style="display:flex;gap:6px"><button class="ab" onclick="goPage(${page-1})" ${page===0?'disabled':''}>Prev</button><button class="ab" onclick="goPage(${page+1})" ${page>=tp-1?'disabled':''}>Next</button></div>`;
+}
+function goPage(p){page=p;renderTable();}
+
+function updateStats(){
+  document.getElementById('s1').textContent=leads.length||'—';
+  document.getElementById('s2').textContent=leads.length?leads.filter(l=>weak(l.wsTier)).length:'—';
+  document.getElementById('s3').textContent=saved.size;
+  document.getElementById('s4').textContent=contacted.size;
+}
+function saveLead(id){saved.add(id);renderTable();}
+function unsave(id){saved.delete(id);renderTable();}
+
+function showDetail(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  const wsVal=l.website?`<a href="${l.website}" target="_blank">${l.website}</a>`:'None listed on Google';
+  document.getElementById('modalIn').innerHTML=`<h2>${l.name}</h2><table class="dtbl" style="width:100%;margin-bottom:1rem"><tr><td>Address</td><td>${l.address||'—'}</td></tr><tr><td>Phone</td><td>${l.phone}</td></tr><tr><td>Rating</td><td>${l.rating?l.rating+' / 5 ('+l.reviews+' reviews)':'No rating'}</td></tr><tr><td>Web status</td><td>${badge(l.wsTier,l.wsLabel)}</td></tr><tr><td>Listed URL</td><td style="word-break:break-all;font-size:12px">${wsVal}</td></tr>${l.googleUrl?`<tr><td>Google Maps</td><td><a href="${l.googleUrl}" target="_blank">View listing</a></td></tr>`:''}<tr><td>Opportunity</td><td style="color:${weak(l.wsTier)?'var(--accent)':'var(--blue)'}">${weak(l.wsTier)?'High — no real website':'Has website — check quality'}</td></tr></table>${weak(l.wsTier)?`<p>${l.name} has ${l.reviews} Google reviews but no real website. Missing all local search traffic.</p>`:''}<div class="mrow"><button onclick="closeModal()">Close</button><button class="bp" onclick="closeModal();showOutreach('${l.id}')">Generate outreach &rarr;</button></div>`;
+  openModal();
+}
+
+function showOutreach(id){
+  const l=leads.find(x=>x.id===id);if(!l)return;
+  const c=(l.cat||'').replace(' contractor','').replace(' service','');
+  const scripts={
+    call:`Hi, is this the owner of ${l.name}?\n\nGreat — my name is [Your Name] and I help ${c} businesses in ${l.city} get more calls from Google.\n\nI noticed you don't have a real website set up yet, and I really think I can help. I usually have sites live within a week.\n\nDo you have 5 minutes this week to take a look at what I could build for you?`,
+    email:`Subject: More ${l.city} customers for ${l.name}\n\nHi,\n\nI was searching for ${c} services in ${l.city} and noticed ${l.name} doesn't have a website yet.\n\nI build fast, professional websites for local trade businesses that rank on Google when homeowners search — no ad spend needed.\n\nI'd love to put together a free mockup made specifically for ${l.name} so you can see exactly what it would look like before committing to anything.\n\nWorth a quick call this week?\n\n[Your Name]\n[Your Phone]\n[Your Email]`,
+    dm:`Hey! I came across ${l.name} on Google and noticed you don't have a website yet.\n\nI build sites for ${c} businesses in ${l.city} — usually live in 7 days and generating real leads within 30.\n\nCan I send you a free mockup of what yours could look like? No strings attached.`
+  };
+  window._s=scripts;window._lid=id;
+  document.getElementById('modalIn').innerHTML=`<h2>Outreach — ${l.name}</h2><div class="warn">Replace [Your Name], [Your Phone], [Your Email] before sending.</div><div class="tabs"><button class="tab on" onclick="setTab(this,'call')">Cold call</button><button class="tab" onclick="setTab(this,'email')">Email</button><button class="tab" onclick="setTab(this,'dm')">DM / text</button></div><textarea id="sTa">${scripts.call}</textarea><div class="mrow"><button onclick="closeModal()">Close</button><button onclick="copyScript()">Copy text</button><button class="bp" onclick="markContacted(window._lid)">Mark contacted</button></div>`;
+  openModal();
+}
+
+function setTab(btn,t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));btn.classList.add('on');document.getElementById('sTa').value=window._s[t];}
+function copyScript(){navigator.clipboard.writeText(document.getElementById('sTa').value).catch(()=>{});setStatus('Copied!');setTimeout(()=>setStatus(''),2000);}
+function markContacted(id){contacted.add(id);closeModal();renderTable();}
+function openModal(){document.getElementById('mov').style.display='flex';}
+function closeModal(){document.getElementById('mov').style.display='none';}
+document.getElementById('mov').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+function exportCSV(){
+  if(!leads.length)return;
+  const hdr='Name,Address,Phone,Rating,Reviews,Web Status,Website URL,Saved,Contacted';
+  const rows=leads.map(l=>`"${l.name}","${l.address}","${l.phone}",${l.rating||''},${l.reviews},"${l.wsLabel}","${l.website||''}",${saved.has(l.id)?1:0},${contacted.has(l.id)?1:0}`);
+  const blob=new Blob([hdr+'\n'+rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dfw_leads.csv';a.click();setStatus('CSV exported!');
+}
+
+function clearAll(){leads=[];saved.clear();contacted.clear();page=0;renderTable();setStatus('');showErr('');document.getElementById('exportBtn').disabled=true;}
+function setStatus(m){document.getElementById('smsg').textContent=m;}
+function showErr(m){const b=document.getElementById('errBox');b.textContent=m;b.style.display=m?'block':'none';}
+function showProg(s,m){document.getElementById('prog').style.display=s?'flex':'none';if(m)document.getElementById('progMsg').textContent=m;}
+</script>
+</body>
+</html>
